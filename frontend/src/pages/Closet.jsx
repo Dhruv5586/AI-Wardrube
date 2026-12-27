@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Layers, Plus, Shirt, X } from "lucide-react";
 import {
   createItem,
-  createItemsBulk,
   deleteItem,
   fetchItems,
   getImageUrl,
@@ -86,11 +85,9 @@ export default function Closet() {
     setEditingItem(null);
   };
 
-  const handleBulkSave = async (metadata, files) => {
-    const created = await createItemsBulk(metadata, files);
-    setItems((prev) => [...created, ...prev]);
-    setTotalCount((c) => c + created.length);
-    setBulkOpen(false);
+  const handleBulkItemsSaved = (createdItems) => {
+    setItems((prev) => [...createdItems, ...prev]);
+    setTotalCount((c) => c + createdItems.length);
   };
 
   const handleDelete = async (id) => {
@@ -230,7 +227,7 @@ export default function Closet() {
 
       {bulkOpen && (
         <BulkUpload
-          onSubmit={handleBulkSave}
+          onItemsSaved={handleBulkItemsSaved}
           onClose={() => setBulkOpen(false)}
         />
       )}

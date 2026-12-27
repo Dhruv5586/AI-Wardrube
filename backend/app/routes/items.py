@@ -10,11 +10,20 @@ from sqlalchemy.orm import Session
 
 from ..database import UPLOAD_DIR, get_db
 from ..models import Item
-from ..schemas import CategoryEnum, FormalityEnum, ItemOut, SeasonEnum
+from ..schemas import CategoryEnum, FormalityEnum, ItemAnalysisOut, ItemOut, SeasonEnum
+from ..services.ai_tagging import analyze_item_image
 
 router = APIRouter(prefix="/items", tags=["items"])
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+MIME_BY_EXT = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".avif": "image/avif",
+}
 
 
 def _save_upload(photo: UploadFile) -> str:
@@ -74,6 +83,36 @@ def create_item(
     db.commit()
     db.refresh(item)
     return item
+
+
+@router.post("/analyze", response_model=ItemAnalysisOut)
+async def analyze_item_photo(
+    photo: UploadFile = File(...),
+    category: Optional[CategoryEnum] = Form(None),
+):
+    ext = Path(photo.filename or "").suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported image format '{ext}'. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+        )
+
+    image_bytes = await photo.read()
+    if not image_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded photo is empty.",
+        )
+
+    mime_type = photo.content_type
+    if not mime_type or not mime_type.startswith("image/"):
+        mime_type = MIME_BY_EXT.get(ext, "image/jpeg")
+
+    return analyze_item_image(
+        image_bytes=image_bytes,
+        mime_type=mime_type,
+        category=category,
+    )
 
 
 @router.post("/bulk", response_model=List[ItemOut], status_code=status.HTTP_201_CREATED)

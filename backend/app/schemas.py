@@ -14,6 +14,17 @@ class CategoryEnum(str, Enum):
     accessory = "accessory"
 
 
+class DetectedCategoryEnum(str, Enum):
+    top = "top"
+    bottom = "bottom"
+    dress = "dress"
+    outerwear = "outerwear"
+    shoes = "shoes"
+    sunglasses = "sunglasses"
+    accessory = "accessory"
+    not_wardrobe_item = "not_wardrobe_item"
+
+
 class SeasonEnum(str, Enum):
     summer = "summer"
     monsoon = "monsoon"
@@ -40,3 +51,22 @@ class ItemOut(BaseModel):
     formality: FormalityEnum
     image_path: str
     created_at: datetime
+
+
+class GeminiAnalysisSchema(BaseModel):
+    name: str
+    detected_category: DetectedCategoryEnum
+    colour: str
+    pattern: Optional[str] = None
+    season: SeasonEnum
+    formality: FormalityEnum
+
+
+class ItemAnalysisOut(BaseModel):
+    name: str
+    detected_category: DetectedCategoryEnum
+    category_match: bool
+    colour: str
+    pattern: Optional[str] = None
+    season: SeasonEnum
+    formality: FormalityEnum

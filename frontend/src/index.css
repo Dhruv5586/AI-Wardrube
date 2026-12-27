@@ -739,3 +739,158 @@ select {
   color: var(--ink-muted);
   min-width: 24px;
 }
+
+.ai-status-pill {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+}
+
+/* Bulk Review Table */
+.modal-card-wide {
+  max-width: 1080px;
+}
+
+.bulk-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.bulk-progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.bulk-table-wrap {
+  max-height: 48vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.bulk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.bulk-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+
+.bulk-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--surface-subtle);
+  vertical-align: middle;
+}
+
+.bulk-row-error {
+  background: var(--danger-bg);
+}
+
+.input-table {
+  padding: 0.38rem 0.5rem;
+  font-size: 0.8rem;
+  min-width: 92px;
+}
+
+.input-invalid {
+  border-color: var(--danger);
+  background: #fff;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+}
+
+.status-analyzing,
+.status-retrying {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.status-done {
+  background: #eaf5ee;
+  color: var(--success);
+}
+
+.status-failed,
+.status-mismatch {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.mismatch-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.mismatch-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.mismatch-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.row-error-text {
+  font-size: 0.72rem;
+  color: var(--danger);
+  margin-top: 0.2rem;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

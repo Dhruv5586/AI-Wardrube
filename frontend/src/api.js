@@ -28,6 +28,26 @@ export async function fetchItem(id) {
   return res.json();
 }
 
+export async function analyzeItemPhoto(file, category) {
+  const formData = new FormData();
+  formData.append("photo", file);
+  if (category) {
+    formData.append("category", category);
+  }
+
+  const res = await fetch(`${API_BASE}/items/analyze`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    const error = new Error(err.detail || `AI analysis failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
+  return res.json();
+}
+
 export async function createItem(formData) {
   const res = await fetch(`${API_BASE}/items`, {
     method: "POST",
