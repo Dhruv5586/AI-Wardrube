@@ -1,0 +1,81 @@
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
+export function getImageUrl(imagePath) {
+  if (!imagePath) return "";
+  if (imagePath.startsWith("http")) return imagePath;
+  return `${API_BASE}${imagePath}`;
+}
+
+export async function fetchItems({ category = "", colour = "", q = "", signal } = {}) {
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (colour) params.set("colour", colour);
+  if (q) params.set("q", q);
+
+  const query = params.toString();
+  const res = await fetch(`${API_BASE}/items${query ? `?${query}` : ""}`, { signal });
+  if (!res.ok) {
+    throw new Error("Failed to load wardrobe items");
+  }
+  return res.json();
+}
+
+export async function fetchItem(id) {
+  const res = await fetch(`${API_BASE}/items/${id}`);
+  if (!res.ok) {
+    throw new Error("Failed to load item details");
+  }
+  return res.json();
+}
+
+export async function createItem(formData) {
+  const res = await fetch(`${API_BASE}/items`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to save item");
+  }
+  return res.json();
+}
+
+export async function createItemsBulk(items, files) {
+  const formData = new FormData();
+  formData.append("items_json", JSON.stringify(items));
+  files.forEach((file) => {
+    formData.append("photos", file);
+  });
+
+  const res = await fetch(`${API_BASE}/items/bulk`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to save items in bulk");
+  }
+  return res.json();
+}
+
+export async function updateItem(id, formData) {
+  const res = await fetch(`${API_BASE}/items/${id}`, {
+    method: "PATCH",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to update item");
+  }
+  return res.json();
+}
+
+export async function deleteItem(id) {
+  const res = await fetch(`${API_BASE}/items/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to delete item");
+  }
+}
