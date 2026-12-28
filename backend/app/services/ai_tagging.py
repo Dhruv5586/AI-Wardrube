@@ -21,12 +21,17 @@ DETECTION_PROMPT = """Analyze this image for a personal digital wardrobe app.
 Detect what item is shown strictly from the image itself.
 Return a single JSON object with:
 - detected_category: one of [top, bottom, dress, outerwear, shoes, sunglasses, accessory, not_wardrobe_item].
+  IMPORTANT: Classify hoodies, sweatshirts, and sweaters as "top" (NOT "outerwear"). Keep jackets, coats, and blazers as "outerwear".
   Use "not_wardrobe_item" if the image does NOT show clothing, footwear, sunglasses, or a fashion accessory (for example: a car, food, landscape, electronics, pet, document, etc.).
 - name: concise descriptive item name (2 to 5 words, e.g. "Ivory Linen Shirt", or "Non-wardrobe item" if not_wardrobe_item)
 - colour: primary visible colour (1 to 2 words, e.g. "Ivory", "Navy Blue")
+- secondary_colour: secondary visible colour if present (1 to 2 words), or null if single-colour
 - pattern: pattern if visible (e.g. "Solid", "Striped", "Floral", "Checked"), or null if unclear
 - season: best matching season from [summer, monsoon, winter, all]
 - formality: best matching formality from [casual, smart, formal, festive]
+- occasions: list of 1 to 3 suitable occasions chosen ONLY from [college, casual outing, interview, party, festival or wedding] (empty list [] if not_wardrobe_item)
+- photo_quality: short rating and note on lighting/clarity (e.g. "Good — clear lighting and full item visible")
+- style_tip: one concise styling tip for wearing this item (or a brief note if not_wardrobe_item)
 Use only the allowed enum values."""
 
 
@@ -97,17 +102,35 @@ def analyze_item_image(
             detail=f"Gemini returned invalid tag structure: {exc}",
         )
 
+    # Ensure hoodies, sweatshirts, and sweaters are always classified as "top"
+    name_lower = parsed.name.lower()
+    if (
+        parsed.detected_category == DetectedCategoryEnum.outerwear
+        and any(w in name_lower for w in ("hoodie", "sweatshirt", "sweater"))
+        and not any(w in name_lower for w in ("jacket", "coat", "blazer"))
+    ):
+        parsed.detected_category = DetectedCategoryEnum.top
+
+    category_match: Optional[bool] = None
     if category is not None:
         category_match = parsed.detected_category.value == category.value
-    else:
-        category_match = parsed.detected_category != DetectedCategoryEnum.not_wardrobe_item
+
+    occasions = (
+        []
+        if parsed.detected_category == DetectedCategoryEnum.not_wardrobe_item
+        else parsed.occasions
+    )
 
     return ItemAnalysisOut(
         name=parsed.name,
         detected_category=parsed.detected_category,
         category_match=category_match,
         colour=parsed.colour,
+        secondary_colour=parsed.secondary_colour,
         pattern=parsed.pattern,
         season=parsed.season,
         formality=parsed.formality,
+        occasions=occasions,
+        photo_quality=parsed.photo_quality,
+        style_tip=parsed.style_tip,
     )

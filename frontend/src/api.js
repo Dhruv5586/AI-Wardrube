@@ -99,3 +99,16 @@ export async function deleteItem(id) {
     throw new Error(err.detail || "Failed to delete item");
   }
 }
+
+export async function suggestOutfits(occasion, season) {
+  const res = await fetch(`${API_BASE}/suggest`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ occasion, season }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Failed to generate outfits (${res.status})`);
+  }
+  return res.json();
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Layers, Plus, Shirt, X } from "lucide-react";
+import { Layers, Plus, Shirt, Sparkles, X } from "lucide-react";
 import {
   createItem,
   deleteItem,
@@ -11,6 +11,7 @@ import FilterBar from "../components/FilterBar";
 import ItemCard from "../components/ItemCard";
 import BulkUpload from "./BulkUpload";
 import ItemForm from "./ItemForm";
+import OutfitGenerate from "./OutfitGenerate";
 
 const PHASE_1_TARGET = 20;
 
@@ -24,7 +25,10 @@ export default function Closet() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [colourFilter, setColourFilter] = useState("");
 
+  const [activeView, setActiveView] = useState("closet");
   const [formOpen, setFormOpen] = useState(false);
+  const [formDefaultCategory, setFormDefaultCategory] = useState("top");
+  const [formPrefillData, setFormPrefillData] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [viewingItem, setViewingItem] = useState(null);
@@ -83,6 +87,7 @@ export default function Closet() {
     }
     setFormOpen(false);
     setEditingItem(null);
+    setFormPrefillData(null);
   };
 
   const handleBulkItemsSaved = (createdItems) => {
@@ -143,84 +148,121 @@ export default function Closet() {
             className="btn btn-primary"
             onClick={() => {
               setEditingItem(null);
+              setFormPrefillData(null);
+              setFormDefaultCategory("top");
               setFormOpen(true);
             }}
           >
             <Plus size={16} />
             Add Item
           </button>
+
+          <button
+            type="button"
+            className={`btn ${activeView === "generate" ? "btn-primary" : "btn-secondary"}`}
+            onClick={() =>
+              setActiveView((v) => (v === "generate" ? "closet" : "generate"))
+            }
+          >
+            <Sparkles size={16} />
+            Outfit Generate
+          </button>
         </div>
       </header>
 
-      <FilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
-        colourFilter={colourFilter}
-        onColourChange={setColourFilter}
-        onClear={() => {
-          setSearchQuery("");
-          setSelectedCategory("");
-          setColourFilter("");
-        }}
-      />
-
-      {error && <div className="error-banner">{error}</div>}
-
-      {loading ? (
-        <div className="empty-state">
-          <p>Loading your wardrobe...</p>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="empty-state">
-          <Shirt size={36} strokeWidth={1.4} color="#6f6a63" style={{ marginBottom: "0.75rem" }} />
-          <h2>
-            {totalCount === 0 ? "Your digital closet is empty" : "No matching items"}
-          </h2>
-          <p>
-            {totalCount === 0
-              ? "Start by uploading your first garment, shoes, sunglasses, or accessory."
-              : "Try clearing or adjusting your search and category filters."}
-          </p>
-          {totalCount === 0 && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                setEditingItem(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus size={16} />
-              Upload First Item
-            </button>
-          )}
-        </div>
+      {activeView === "generate" ? (
+        <OutfitGenerate
+          onBack={() => setActiveView("closet")}
+          onAddMissingCategory={(cat) => {
+            setEditingItem(null);
+            setFormPrefillData(null);
+            setFormDefaultCategory(cat);
+            setFormOpen(true);
+          }}
+          onAddAnalyzedItem={(prefill) => {
+            setEditingItem(null);
+            setFormPrefillData(prefill);
+            setFormDefaultCategory(prefill.category || "top");
+            setFormOpen(true);
+          }}
+        />
       ) : (
-        <main className="closet-grid">
-          {items.map((item) => (
-            <ItemCard
-              key={item.id}
-              item={item}
-              onView={(it) => setViewingItem(it)}
-              onEdit={(it) => {
-                setEditingItem(it);
-                setFormOpen(true);
-              }}
-              onDelete={handleDelete}
-            />
-          ))}
-        </main>
+        <>
+          <FilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+            colourFilter={colourFilter}
+            onColourChange={setColourFilter}
+            onClear={() => {
+              setSearchQuery("");
+              setSelectedCategory("");
+              setColourFilter("");
+            }}
+          />
+
+          {error && <div className="error-banner">{error}</div>}
+
+          {loading ? (
+            <div className="empty-state">
+              <p>Loading your wardrobe...</p>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="empty-state">
+              <Shirt size={36} strokeWidth={1.4} color="#6f6a63" style={{ marginBottom: "0.75rem" }} />
+              <h2>
+                {totalCount === 0 ? "Your digital closet is empty" : "No matching items"}
+              </h2>
+              <p>
+                {totalCount === 0
+                  ? "Start by uploading your first garment, shoes, sunglasses, or accessory."
+                  : "Try clearing or adjusting your search and category filters."}
+              </p>
+              {totalCount === 0 && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setEditingItem(null);
+                    setFormDefaultCategory("top");
+                    setFormOpen(true);
+                  }}
+                >
+                  <Plus size={16} />
+                  Upload First Item
+                </button>
+              )}
+            </div>
+          ) : (
+            <main className="closet-grid">
+              {items.map((item) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  onView={(it) => setViewingItem(it)}
+                  onEdit={(it) => {
+                    setEditingItem(it);
+                    setFormOpen(true);
+                  }}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </main>
+          )}
+        </>
       )}
 
       {formOpen && (
         <ItemForm
           initialItem={editingItem}
+          defaultCategory={formDefaultCategory}
+          prefillData={formPrefillData}
           onSubmit={handleSave}
           onClose={() => {
             setFormOpen(false);
             setEditingItem(null);
+            setFormPrefillData(null);
           }}
         />
       )}

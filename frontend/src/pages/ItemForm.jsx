@@ -6,31 +6,49 @@ import { CATEGORIES } from "../components/FilterBar";
 const SEASONS = ["summer", "monsoon", "winter", "all"];
 const FORMALITIES = ["casual", "smart", "formal", "festive"];
 
-export default function ItemForm({ initialItem, onSubmit, onClose }) {
+export default function ItemForm({
+  initialItem,
+  defaultCategory = "top",
+  prefillData = null,
+  onSubmit,
+  onClose,
+}) {
   const isEditing = Boolean(initialItem);
   const fileInputRef = useRef(null);
   const analyzeRequestRef = useRef(0);
 
-  const [category, setCategory] = useState(initialItem?.category || "top");
-  const [name, setName] = useState(initialItem?.name || "");
-  const [colour, setColour] = useState(initialItem?.colour || "");
-  const [pattern, setPattern] = useState(initialItem?.pattern || "");
-  const [season, setSeason] = useState(initialItem?.season || "all");
-  const [formality, setFormality] = useState(initialItem?.formality || "casual");
+  const [category, setCategory] = useState(
+    initialItem?.category || prefillData?.category || defaultCategory || "top"
+  );
+  const [name, setName] = useState(initialItem?.name || prefillData?.name || "");
+  const [colour, setColour] = useState(
+    initialItem?.colour || prefillData?.colour || ""
+  );
+  const [pattern, setPattern] = useState(
+    initialItem?.pattern || prefillData?.pattern || ""
+  );
+  const [season, setSeason] = useState(
+    initialItem?.season || prefillData?.season || "all"
+  );
+  const [formality, setFormality] = useState(
+    initialItem?.formality || prefillData?.formality || "casual"
+  );
 
   // Track fields the user has manually edited so AI auto-fill never overwrites them
   const [touched, setTouched] = useState({
-    name: Boolean(initialItem?.name),
-    colour: Boolean(initialItem?.colour),
-    pattern: Boolean(initialItem?.pattern),
-    season: Boolean(initialItem),
-    formality: Boolean(initialItem),
+    name: Boolean(initialItem?.name || prefillData?.name),
+    colour: Boolean(initialItem?.colour || prefillData?.colour),
+    pattern: Boolean(initialItem?.pattern || prefillData?.pattern),
+    season: Boolean(initialItem || prefillData),
+    formality: Boolean(initialItem || prefillData),
   });
 
-  const [photoFile, setPhotoFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(
-    initialItem ? getImageUrl(initialItem.image_path) : ""
-  );
+  const [photoFile, setPhotoFile] = useState(prefillData?.file || null);
+  const [previewUrl, setPreviewUrl] = useState(() => {
+    if (initialItem) return getImageUrl(initialItem.image_path);
+    if (prefillData?.file) return URL.createObjectURL(prefillData.file);
+    return "";
+  });
   const [analyzing, setAnalyzing] = useState(false);
   const [aiError, setAiError] = useState("");
   const [lastAnalysis, setLastAnalysis] = useState(null);
