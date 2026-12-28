@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from .database import Base, SessionLocal, UPLOAD_DIR, engine
 from .models import Item
 from .routes.items import router as items_router
+from .routes.profile import router as profile_router
 from .routes.suggest import router as suggest_router
 from .services.outfit_suggester import is_hoodie_like_top
 
@@ -44,6 +45,7 @@ app.add_middleware(
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 app.include_router(items_router)
 app.include_router(suggest_router)
+app.include_router(profile_router)
 
 
 @app.get("/health")

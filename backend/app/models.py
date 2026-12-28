@@ -19,3 +19,17 @@ class Item(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+
+
+class Profile(Base):
+    __tablename__ = "profile"
+
+    id = Column(Integer, primary_key=True, default=1)
+    skin_tone = Column(String, nullable=True)
+    undertone = Column(String, nullable=True)
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+    )

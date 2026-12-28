@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Layers, Plus, Shirt, Sparkles, X } from "lucide-react";
+import { Layers, Palette, Plus, Shirt, Sparkles, X } from "lucide-react";
 import {
   createItem,
   deleteItem,
@@ -12,6 +12,7 @@ import ItemCard from "../components/ItemCard";
 import BulkUpload from "./BulkUpload";
 import ItemForm from "./ItemForm";
 import OutfitGenerate from "./OutfitGenerate";
+import Profile from "./Profile";
 
 const PHASE_1_TARGET = 20;
 
@@ -167,10 +168,23 @@ export default function Closet() {
             <Sparkles size={16} />
             Outfit Generate
           </button>
+
+          <button
+            type="button"
+            className={`btn ${activeView === "profile" ? "btn-primary" : "btn-secondary"}`}
+            onClick={() =>
+              setActiveView((v) => (v === "profile" ? "closet" : "profile"))
+            }
+          >
+            <Palette size={16} />
+            Profile
+          </button>
         </div>
       </header>
 
-      {activeView === "generate" ? (
+      {activeView === "profile" ? (
+        <Profile onBack={() => setActiveView("closet")} />
+      ) : activeView === "generate" ? (
         <OutfitGenerate
           onBack={() => setActiveView("closet")}
           onAddMissingCategory={(cat) => {

@@ -20,6 +20,7 @@ from ..schemas import (
     SeasonEnum,
     SuggestResponse,
 )
+from .colour_scorer import score_outfit_colours
 
 ENV_PATH = Path(__file__).resolve().parent.parent.parent / ".env"
 
@@ -120,6 +121,7 @@ def build_rule_based_outfits(
     occasion: OccasionEnum,
     season: SeasonEnum,
     limit: int = 3,
+    undertone: Optional[str] = None,
 ) -> List[OutfitSuggestionOut]:
     by_cat: Dict[str, List[Item]] = {}
     for item in items:
@@ -163,8 +165,11 @@ def build_rule_based_outfits(
                 reason=f"Rule-based match for {occasion.value} ({season.value}): {core_names}.",
             )
         )
-        if len(outfits) >= limit:
+        if not undertone and len(outfits) >= limit:
             break
+
+    if undertone:
+        outfits = _apply_colour_scoring(outfits, undertone)[:limit]
 
     return outfits
 
@@ -283,10 +288,37 @@ def _build_do_not_wear(
     return filtered, do_not_wear
 
 
+def _apply_colour_scoring(
+    outfits: List[OutfitSuggestionOut],
+    undertone: Optional[str],
+) -> List[OutfitSuggestionOut]:
+    if not undertone:
+        return outfits
+
+    scored: List[OutfitSuggestionOut] = []
+    for outfit in outfits:
+        score, match_label, colour_reason = score_outfit_colours(
+            outfit.items, undertone
+        )
+        scored.append(
+            outfit.model_copy(
+                update={
+                    "colour_score": score,
+                    "colour_match": match_label,
+                    "colour_reason": colour_reason,
+                }
+            )
+        )
+
+    scored.sort(key=lambda o: o.colour_score or 0.0, reverse=True)
+    return scored
+
+
 def suggest_outfits(
     items: List[Item],
     occasion: OccasionEnum,
     season: SeasonEnum,
+    undertone: Optional[str] = None,
 ) -> SuggestResponse:
     allowed_formalities = OCCASION_FORMALITY[occasion]
     filtered, do_not_wear = _build_do_not_wear(
@@ -310,12 +342,14 @@ def suggest_outfits(
             source="ai",
             occasion=occasion,
             season=season,
-            wear_this=ai_outfits,
+            wear_this=_apply_colour_scoring(ai_outfits, undertone),
             do_not_wear=do_not_wear,
             missing_categories=[],
         )
 
-    rule_outfits = build_rule_based_outfits(filtered, occasion, season, limit=3)
+    rule_outfits = build_rule_based_outfits(
+        filtered, occasion, season, limit=3, undertone=undertone
+    )
     return SuggestResponse(
         source="rule_based",
         occasion=occasion,

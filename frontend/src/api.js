@@ -112,3 +112,42 @@ export async function suggestOutfits(occasion, season) {
   }
   return res.json();
 }
+
+export async function fetchProfile() {
+  const res = await fetch(`${API_BASE}/profile`);
+  if (!res.ok) {
+    throw new Error("Failed to load profile");
+  }
+  return res.json();
+}
+
+export async function saveProfile({ skin_tone, undertone }) {
+  const res = await fetch(`${API_BASE}/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      skin_tone: skin_tone || null,
+      undertone: undertone || null,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to save profile");
+  }
+  return res.json();
+}
+
+export async function detectSkinTone(file) {
+  const formData = new FormData();
+  formData.append("photo", file);
+
+  const res = await fetch(`${API_BASE}/profile/detect-skin-tone`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Skin tone detection failed (${res.status})`);
+  }
+  return res.json();
+}

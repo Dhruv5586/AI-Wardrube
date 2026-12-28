@@ -105,6 +105,9 @@ class GeminiSuggestResponse(BaseModel):
 class OutfitSuggestionOut(BaseModel):
     items: List[ItemOut]
     reason: str
+    colour_match: Optional[str] = None
+    colour_reason: Optional[str] = None
+    colour_score: Optional[float] = None
 
 
 class DoNotWearOut(BaseModel):
@@ -119,3 +122,57 @@ class SuggestResponse(BaseModel):
     wear_this: List[OutfitSuggestionOut]
     do_not_wear: List[DoNotWearOut]
     missing_categories: List[str]
+
+
+class SkinToneEnum(str, Enum):
+    fair = "fair"
+    light = "light"
+    medium = "medium"
+    tan = "tan"
+    deep = "deep"
+
+
+class UndertoneEnum(str, Enum):
+    warm = "warm"
+    cool = "cool"
+    neutral = "neutral"
+
+
+class ProfileIn(BaseModel):
+    skin_tone: Optional[SkinToneEnum] = None
+    undertone: Optional[UndertoneEnum] = None
+
+
+class ProfileOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    skin_tone: Optional[SkinToneEnum] = None
+    undertone: Optional[UndertoneEnum] = None
+    updated_at: Optional[datetime] = None
+
+
+class ConfidenceEnum(str, Enum):
+    low = "low"
+    medium = "medium"
+    high = "high"
+
+
+class FaceDetectStatusEnum(str, Enum):
+    ok = "ok"
+    no_face = "no_face"
+    multiple_faces = "multiple_faces"
+    bad_lighting = "bad_lighting"
+
+
+class GeminiSkinToneSchema(BaseModel):
+    status: FaceDetectStatusEnum
+    skin_tone: Optional[SkinToneEnum] = None
+    undertone: Optional[UndertoneEnum] = None
+    confidence: Optional[ConfidenceEnum] = None
+    message: Optional[str] = None
+
+
+class SkinToneDetectOut(BaseModel):
+    skin_tone: SkinToneEnum
+    undertone: UndertoneEnum
+    confidence: ConfidenceEnum

@@ -9,6 +9,7 @@ import {
   Upload,
 } from "lucide-react";
 import { analyzeItemPhoto, getImageUrl, suggestOutfits } from "../api";
+import DetectSkinTone from "../components/DetectSkinTone";
 import GarmentIllustration from "../components/GarmentIllustration";
 
 function getSuggestedItemForMissing(cat, occasion) {
@@ -64,6 +65,7 @@ export default function OutfitGenerate({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [showDetect, setShowDetect] = useState(false);
 
   // Part 2: Analyze a photo state
   const fileInputRef = useRef(null);
@@ -204,7 +206,35 @@ export default function OutfitGenerate({
               <Sparkles size={16} />
               {loading ? "Generating..." : "Generate"}
             </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowDetect((s) => !s)}
+            >
+              <Camera size={16} />
+              Detect from photo
+            </button>
           </form>
+
+          {showDetect && (
+            <DetectSkinTone
+              compact
+              onConfirmed={async () => {
+                if (result) {
+                  setLoading(true);
+                  try {
+                    const refreshed = await suggestOutfits(occasion, season);
+                    setResult(refreshed);
+                  } catch (err) {
+                    setError(err.message || "Could not refresh outfits.");
+                  } finally {
+                    setLoading(false);
+                  }
+                }
+              }}
+            />
+          )}
 
           {error && <div className="error-banner">{error}</div>}
 
@@ -281,6 +311,13 @@ export default function OutfitGenerate({
                       <article key={idx} className="outfit-card">
                         <div className="outfit-card-header">
                           <span className="outfit-number">Outfit #{idx + 1}</span>
+                          {outfit.colour_match && (
+                            <span
+                              className={`status-badge colour-match-${outfit.colour_match.toLowerCase()}`}
+                            >
+                              Colour match: {outfit.colour_match}
+                            </span>
+                          )}
                         </div>
 
                         <div className="outfit-items-strip">
@@ -312,6 +349,9 @@ export default function OutfitGenerate({
                         </div>
 
                         <p className="outfit-reason">{outfit.reason}</p>
+                    {outfit.colour_reason && (
+                      <p className="outfit-colour-reason">{outfit.colour_reason}</p>
+                    )}
                       </article>
                     ))}
                   </div>

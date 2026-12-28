@@ -1,0 +1,119 @@
+{
+  "neutrals": [
+    "black",
+    "white",
+    "grey",
+    "gray",
+    "navy",
+    "charcoal",
+    "off-white",
+    "off white"
+  ],
+  "undertones": {
+    "warm": {
+      "great": [
+        "olive",
+        "beige",
+        "tan",
+        "brown",
+        "camel",
+        "rust",
+        "coral",
+        "mustard",
+        "yellow",
+        "gold",
+        "cream",
+        "ivory",
+        "peach",
+        "orange",
+        "terracotta",
+        "khaki",
+        "warm red",
+        "amber",
+        "ochre",
+        "sage",
+        "bronze"
+      ],
+      "fair": [
+        "icy blue",
+        "silver",
+        "magenta",
+        "cool pink",
+        "cobalt",
+        "royal blue",
+        "lavender",
+        "purple",
+        "violet",
+        "neon pink",
+        "plum",
+        "fuchsia"
+      ]
+    },
+    "cool": {
+      "great": [
+        "royal blue",
+        "cobalt",
+        "blue",
+        "sky blue",
+        "icy blue",
+        "emerald",
+        "plum",
+        "berry",
+        "magenta",
+        "pink",
+        "cool pink",
+        "silver",
+        "lavender",
+        "burgundy",
+        "maroon",
+        "teal",
+        "purple",
+        "violet",
+        "red",
+        "crimson"
+      ],
+      "fair": [
+        "orange",
+        "mustard",
+        "yellow",
+        "camel",
+        "tan",
+        "rust",
+        "terracotta",
+        "gold",
+        "olive",
+        "peach",
+        "beige",
+        "khaki",
+        "brown",
+        "amber"
+      ]
+    },
+    "neutral": {
+      "great": [
+        "jade",
+        "dusty pink",
+        "pink",
+        "soft blue",
+        "blue",
+        "teal",
+        "mauve",
+        "taupe",
+        "sage",
+        "mint",
+        "blush",
+        "ivory",
+        "cream",
+        "olive",
+        "burgundy",
+        "emerald",
+        "red"
+      ],
+      "fair": [
+        "neon yellow",
+        "neon green",
+        "neon orange"
+      ]
+    }
+  }
+}
