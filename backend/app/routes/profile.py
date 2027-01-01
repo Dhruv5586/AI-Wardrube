@@ -4,8 +4,9 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Profile
+from ..models import Profile, User
 from ..schemas import ProfileIn, ProfileOut, SkinToneDetectOut
+from ..services.auth_service import get_current_user
 from ..services.skin_tone_detector import detect_skin_tone_from_bytes
 
 router = APIRouter(prefix="/profile", tags=["profile"])
@@ -20,18 +21,25 @@ MIME_BY_EXT = {
 
 
 @router.get("", response_model=ProfileOut)
-def get_profile(db: Session = Depends(get_db)):
-    profile = db.query(Profile).filter(Profile.id == 1).first()
+def get_profile(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    profile = db.query(Profile).filter(Profile.user_id == current_user.id).first()
     if not profile:
         return ProfileOut(skin_tone=None, undertone=None, updated_at=None)
     return profile
 
 
 @router.put("", response_model=ProfileOut)
-def update_profile(payload: ProfileIn, db: Session = Depends(get_db)):
-    profile = db.query(Profile).filter(Profile.id == 1).first()
+def update_profile(
+    payload: ProfileIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    profile = db.query(Profile).filter(Profile.user_id == current_user.id).first()
     if not profile:
-        profile = Profile(id=1)
+        profile = Profile(user_id=current_user.id)
         db.add(profile)
 
     profile.skin_tone = payload.skin_tone.value if payload.skin_tone else None
@@ -44,7 +52,10 @@ def update_profile(payload: ProfileIn, db: Session = Depends(get_db)):
 
 
 @router.post("/detect-skin-tone", response_model=SkinToneDetectOut)
-async def detect_skin_tone(photo: UploadFile = File(...)):
+async def detect_skin_tone(
+    photo: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+):
     ext = Path(photo.filename or "").suffix.lower()
     if ext not in ALLOWED_FACE_EXTENSIONS:
         raise HTTPException(

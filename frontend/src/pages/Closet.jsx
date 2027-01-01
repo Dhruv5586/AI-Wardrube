@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Layers, Palette, Plus, Shirt, Sparkles, X } from "lucide-react";
+import { Layers, LogOut, Palette, Plus, Shirt, Sparkles, X } from "lucide-react";
 import {
   createItem,
   deleteItem,
@@ -16,7 +16,7 @@ import Profile from "./Profile";
 
 const PHASE_1_TARGET = 20;
 
-export default function Closet() {
+export default function Closet({ user, onLogout }) {
   const [items, setItems] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -178,6 +178,16 @@ export default function Closet() {
           >
             <Palette size={16} />
             Profile
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onLogout}
+            title={`Signed in as ${user?.email || ""}`}
+          >
+            <LogOut size={16} />
+            Logout ({user?.name})
           </button>
         </div>
       </header>

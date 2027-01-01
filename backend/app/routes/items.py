@@ -9,9 +9,10 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..database import UPLOAD_DIR, get_db
-from ..models import Item
+from ..models import Item, User
 from ..schemas import CategoryEnum, FormalityEnum, ItemAnalysisOut, ItemOut, SeasonEnum
 from ..services.ai_tagging import analyze_item_image
+from ..services.auth_service import get_current_user
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -59,6 +60,7 @@ def create_item(
     formality: FormalityEnum = Form(FormalityEnum.casual),
     photo: UploadFile = File(...),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     clean_name = name.strip()
     clean_colour = colour.strip()
@@ -71,6 +73,7 @@ def create_item(
     clean_pattern = pattern.strip() if pattern and pattern.strip() else None
 
     item = Item(
+        user_id=current_user.id,
         name=clean_name,
         category=category.value,
         colour=clean_colour,
@@ -89,6 +92,7 @@ def create_item(
 async def analyze_item_photo(
     photo: UploadFile = File(...),
     category: Optional[CategoryEnum] = Form(None),
+    current_user: User = Depends(get_current_user),
 ):
     ext = Path(photo.filename or "").suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
@@ -120,6 +124,7 @@ def create_items_bulk(
     items_json: str = Form(...),
     photos: List[UploadFile] = File(...),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     try:
         metadata_list = json.loads(items_json)
@@ -160,6 +165,7 @@ def create_items_bulk(
             saved_paths.append(image_path)
 
             item = Item(
+                user_id=current_user.id,
                 name=clean_name,
                 category=category.value,
                 colour=clean_colour,
@@ -190,8 +196,9 @@ def list_items(
     formality: Optional[str] = Query(None),
     q: Optional[str] = Query(None),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    query = db.query(Item)
+    query = db.query(Item).filter(Item.user_id == current_user.id)
 
     if category and category.strip():
         query = query.filter(Item.category == category.strip().lower())
@@ -216,8 +223,16 @@ def list_items(
 
 
 @router.get("/{item_id}", response_model=ItemOut)
-def get_item(item_id: int, db: Session = Depends(get_db)):
-    item = db.query(Item).filter(Item.id == item_id).first()
+def get_item(
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    item = (
+        db.query(Item)
+        .filter(Item.id == item_id, Item.user_id == current_user.id)
+        .first()
+    )
     if not item:
         raise HTTPException(status_code=404, detail="Item not found.")
     return item
@@ -234,8 +249,13 @@ def update_item(
     formality: Optional[FormalityEnum] = Form(None),
     photo: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    item = db.query(Item).filter(Item.id == item_id).first()
+    item = (
+        db.query(Item)
+        .filter(Item.id == item_id, Item.user_id == current_user.id)
+        .first()
+    )
     if not item:
         raise HTTPException(status_code=404, detail="Item not found.")
 
@@ -269,8 +289,16 @@ def update_item(
 
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_item(item_id: int, db: Session = Depends(get_db)):
-    item = db.query(Item).filter(Item.id == item_id).first()
+def delete_item(
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    item = (
+        db.query(Item)
+        .filter(Item.id == item_id, Item.user_id == current_user.id)
+        .first()
+    )
     if not item:
         raise HTTPException(status_code=404, detail="Item not found.")
 

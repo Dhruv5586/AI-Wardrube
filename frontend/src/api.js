@@ -6,6 +6,52 @@ export function getImageUrl(imagePath) {
   return `${API_BASE}${imagePath}`;
 }
 
+function apiFetch(path, options = {}) {
+  return fetch(`${API_BASE}${path}`, {
+    ...options,
+    credentials: "include",
+  });
+}
+
+export async function fetchCurrentUser() {
+  const res = await apiFetch("/auth/me");
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error("Failed to check session");
+  }
+  return res.json();
+}
+
+export async function loginUser({ email, password }) {
+  const res = await apiFetch("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Login failed");
+  }
+  return res.json();
+}
+
+export async function registerUser({ name, email, password }) {
+  const res = await apiFetch("/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Registration failed");
+  }
+  return res.json();
+}
+
+export async function logoutUser() {
+  await apiFetch("/auth/logout", { method: "POST" });
+}
+
 export async function fetchItems({ category = "", colour = "", q = "", signal } = {}) {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
@@ -13,7 +59,7 @@ export async function fetchItems({ category = "", colour = "", q = "", signal } 
   if (q) params.set("q", q);
 
   const query = params.toString();
-  const res = await fetch(`${API_BASE}/items${query ? `?${query}` : ""}`, { signal });
+  const res = await apiFetch(`/items${query ? `?${query}` : ""}`, { signal });
   if (!res.ok) {
     throw new Error("Failed to load wardrobe items");
   }
@@ -21,7 +67,7 @@ export async function fetchItems({ category = "", colour = "", q = "", signal } 
 }
 
 export async function fetchItem(id) {
-  const res = await fetch(`${API_BASE}/items/${id}`);
+  const res = await apiFetch(`/items/${id}`);
   if (!res.ok) {
     throw new Error("Failed to load item details");
   }
@@ -35,7 +81,7 @@ export async function analyzeItemPhoto(file, category) {
     formData.append("category", category);
   }
 
-  const res = await fetch(`${API_BASE}/items/analyze`, {
+  const res = await apiFetch("/items/analyze", {
     method: "POST",
     body: formData,
   });
@@ -49,7 +95,7 @@ export async function analyzeItemPhoto(file, category) {
 }
 
 export async function createItem(formData) {
-  const res = await fetch(`${API_BASE}/items`, {
+  const res = await apiFetch("/items", {
     method: "POST",
     body: formData,
   });
@@ -67,7 +113,7 @@ export async function createItemsBulk(items, files) {
     formData.append("photos", file);
   });
 
-  const res = await fetch(`${API_BASE}/items/bulk`, {
+  const res = await apiFetch("/items/bulk", {
     method: "POST",
     body: formData,
   });
@@ -79,7 +125,7 @@ export async function createItemsBulk(items, files) {
 }
 
 export async function updateItem(id, formData) {
-  const res = await fetch(`${API_BASE}/items/${id}`, {
+  const res = await apiFetch(`/items/${id}`, {
     method: "PATCH",
     body: formData,
   });
@@ -91,7 +137,7 @@ export async function updateItem(id, formData) {
 }
 
 export async function deleteItem(id) {
-  const res = await fetch(`${API_BASE}/items/${id}`, {
+  const res = await apiFetch(`/items/${id}`, {
     method: "DELETE",
   });
   if (!res.ok) {
@@ -101,7 +147,7 @@ export async function deleteItem(id) {
 }
 
 export async function suggestOutfits(occasion, season) {
-  const res = await fetch(`${API_BASE}/suggest`, {
+  const res = await apiFetch("/suggest", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ occasion, season }),
@@ -114,7 +160,7 @@ export async function suggestOutfits(occasion, season) {
 }
 
 export async function fetchProfile() {
-  const res = await fetch(`${API_BASE}/profile`);
+  const res = await apiFetch("/profile");
   if (!res.ok) {
     throw new Error("Failed to load profile");
   }
@@ -122,7 +168,7 @@ export async function fetchProfile() {
 }
 
 export async function saveProfile({ skin_tone, undertone }) {
-  const res = await fetch(`${API_BASE}/profile`, {
+  const res = await apiFetch("/profile", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -141,7 +187,7 @@ export async function detectSkinTone(file) {
   const formData = new FormData();
   formData.append("photo", file);
 
-  const res = await fetch(`${API_BASE}/profile/detect-skin-tone`, {
+  const res = await apiFetch("/profile/detect-skin-tone", {
     method: "POST",
     body: formData,
   });
